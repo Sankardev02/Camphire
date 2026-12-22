@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampHire - AI Interview</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            color: #172033;
+        }
+
+        .topbar {
+            height: 60px;
+            background: #211f40;
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: calc(100vh - 60px);
+            background: #211f40;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            padding: 25px 16px;
+            color: white;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 16px;
+            margin-bottom: 8px;
+            color: #d9d9e8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #34325b;
+            color: white;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .welcome {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .card h2 {
+            margin-bottom: 12px;
+            font-size: 22px;
+        }
+
+        .card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .complete-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            background: #211f40;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .button:hover {
+            background: #34325b;
+        }
+
+        .button:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .phase-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .phase-card {
+            background: #f8faff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            transition: 0.2s ease;
+        }
+
+        .phase-card:hover {
+            transform: translateY(-3px);
+            border-color: #34325b;
+            box-shadow: 0 5px 15px rgba(33, 31, 64, 0.08);
+        }
+
+        .phase-number {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .phase-card h3 {
+            font-size: 17px;
+            color: #211f40;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .phase-description {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .status {
+            display: inline-block;
+            width: fit-content;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 18px;
+        }
+
+        .status.available {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.unavailable {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .phase-start {
+            width: 100%;
+            padding: 11px;
+            margin-top: 15px;
+            background: #211f40;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .phase-start:hover:not(:disabled) {
+            background: #34325b;
+        }
+
+        .phase-start:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .loading-message {
+            color: #64748b;
+            margin-top: 15px;
+        }
+
+        /* Interview screen */
+
+        .interview-screen {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .interview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .interview-header h2 {
+            color: #211f40;
+            margin-bottom: 8px;
+        }
+
+        .progress-text {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin: 15px 0 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #211f40;
+            transition: width 0.2s ease;
+        }
+
+        .question-text {
+            font-size: 20px;
+            line-height: 1.6;
+            color: #172033;
+            margin: 20px 0;
+        }
+
+        .question-meta {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .answer-area {
+            margin-top: 25px;
+        }
+
+        .answer-area label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: bold;
+            color: #211f40;
+        }
+
+        .answer-text {
+            width: 100%;
+            min-height: 180px;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            resize: vertical;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .answer-text:focus {
+            outline: 2px solid #34325b;
+            border-color: #34325b;
+        }
+
+        .mcq-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #f8faff;
+        }
+
+        .mcq-option:hover {
+            border-color: #34325b;
+        }
+
+        .mcq-option input {
+            margin-top: 4px;
+        }
+
+        .interview-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .interview-actions .button {
+            margin-top: 0;
+        }
+
+        .secondary-button {
+            background: #e2e8f0;
+            color: #172033;
+        }
+
+        .secondary-button:hover {
+            background: #cbd5e1;
+        }
+
+        .close-button {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .close-button:hover {
+            background: #fecaca;
+        }
+
+        .specialization-select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .message-box {
+            padding: 15px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: #334155;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+
+        .final-report {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .report-banner {
+            padding: 22px;
+            border-radius: 12px;
+            background: #dcfce7;
+            color: #166534;
+            margin: 18px 0;
+        }
+
+        .report-banner h3 {
+            margin-bottom: 8px;
+            font-size: 22px;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin: 20px 0;
+        }
+
+        .report-stat {
+            padding: 18px;
+            background: #f8faff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        .report-stat strong {
+            display: block;
+            color: #211f40;
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .report-stat span {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .report-phase {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            margin: 10px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8faff;
+        }
+
+        .report-phase h4 {
+            color: #211f40;
+            margin-bottom: 5px;
+        }
+
+        .report-phase p {
+            font-size: 13px;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .report-actions .button {
+            margin-top: 15px;
+        }
+
+        @media (max-width: 700px) {
+            .report-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            .topbar, .sidebar, .report-actions {
+                display: none !important;
+            }
+
+            .main {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .final-report {
+                display: block !important;
+                box-shadow: none !important;
+            }
+
+            body {
+                background: white !important;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            .phase-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 180px;
+            }
+
+            .main {
+                margin-left: 180px;
+                padding: 20px;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+        }
+
+        /* Student authentication */
+        body:not(.authenticated) .topbar,
+        body:not(.authenticated) .sidebar,
+        body:not(.authenticated) .main { display: none; }
+
+        .auth-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #f3f6fb;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 470px;
+            background: white;
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(33, 31, 64, 0.10);
+        }
+
+        .auth-brand { color: #211f40; font-size: 27px; font-weight: bold; margin-bottom: 8px; }
+        .auth-subtitle { color: #64748b; margin-bottom: 22px; }
+        .auth-form label { display: block; color: #334155; font-size: 13px; font-weight: bold; margin: 14px 0 6px; }
+        .auth-form input, .auth-form select {
+            width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+        }
+        .auth-form input:focus, .auth-form select:focus { outline: 2px solid #34325b; border-color: #34325b; }
+        .auth-submit { width: 100%; margin-top: 20px; }
+        .auth-switch { text-align: center; margin-top: 18px; color: #64748b; font-size: 14px; }
+        .auth-switch button { border: 0; background: none; color: #34325b; font-weight: bold; cursor: pointer; }
+        .auth-message { display: none; margin-top: 14px; padding: 11px; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+        .auth-message.error { display: block; color: #991b1b; background: #fee2e2; }
+        .auth-message.success { display: block; color: #166534; background: #dcfce7; }
+        .profile-label { color: #d9d9e8; padding: 12px 16px; font-size: 13px; line-height: 1.5; }
+
+    </style>
+</head>
+
+<body>
+
+
+    <section class="auth-screen" id="authScreen">
+        <div class="auth-card">
+            <div class="auth-brand">◇ CampHire</div>
+            <p class="auth-subtitle">Student AI Interview Portal</p>
+
+            <form class="auth-form" id="studentLoginForm">
+                <h2>Student Login</h2>
+                <label for="loginRegistration">Registration Number</label>
+                <input id="loginRegistration" name="registration_number" required autocomplete="username">
+                <label for="loginPassword">Password</label>
+                <input id="loginPassword" name="password" type="password" required autocomplete="current-password">
+                <button class="button auth-submit" type="submit" id="loginButton">Login</button>
+                <div class="auth-message" id="loginMessage" role="alert"></div>
+                <p class="auth-switch">New student? <button type="button" id="showRegister">Create an account</button></p>
+            </form>
+
+            <form class="auth-form" id="studentRegisterForm" style="display:none;">
+                <h2>Student Registration</h2>
+                <label for="registerName">Student Name</label>
+                <input id="registerName" name="student_name" required autocomplete="name">
+                <label for="registerCampus">Campus ID</label>
+                <input id="registerCampus" name="campus_id" required>
+                <label for="registerNumber">Registration Number</label>
+                <input id="registerNumber" name="registration_number" required>
+                <label for="registerDepartment">Department</label>
+                <input id="registerDepartment" name="department" required value="Computer Science">
+                <label for="registerSpecialization">Specialization</label>
+                <input id="registerSpecialization" name="specialization" required placeholder="e.g. AI & ML">
+                <label for="registerPassword">Create Password</label>
+                <input id="registerPassword" name="password" type="password" minlength="8" required autocomplete="new-password">
+                <label for="confirmPassword">Confirm Password</label>
+                <input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password">
+                <button class="button auth-submit" type="submit" id="registerButton">Register</button>
+                <div class="auth-message" id="registerMessage" role="alert"></div>
+                <p class="auth-switch">Already registered? <button type="button" id="showLogin">Back to login</button></p>
+            </form>
+        </div>
+    </section>
+
+    <!-- Top navigation -->
+    <div class="topbar">
+        ◈ CampHire
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a href="#">▦ Dashboard</a>
+        <a href="#">♟ My Profile</a>
+        <a href="#">☷ Available Drives</a>
+        <a href="#">➤ Track Applications</a>
+        <a href="#">▣ Drive Calendar</a>
+        <a href="#">↗ CampSync</a>
+
+        <hr style="border-color: #34325b; margin: 20px 0;">
+
+        <a href="#" class="active">✦ AI Interview</a>
+        <div class="profile-label" id="studentProfileLabel">Student</div>
+        <a href="#" id="studentLogout">↪ Logout</a>
+    </div>
+
+    <!-- Main content -->
+    <div class="main">
+
+        <h1 class="welcome">AI Mock Interview</h1>
+        <p class="subtitle">Prepare for your placement journey</p>
+
+        <!-- Complete interview card -->
+        <div class="card complete-card">
+            <div>
+                <h2>Complete Interview</h2>
+
+                <p>
+                    Complete all five interview phases in sequence.
+                    You must answer at least 20 out of 30 questions correctly
+                    in each phase to qualify for the next phase.
+                    Track your overall interview performance.
+                </p>
+
+                <button class="button" id="completeInterviewButton">
+                    Start Complete Interview
+                </button>
+            </div>
+        </div>
+
+        <!-- Individual interview phases -->
+        <div class="card">
+            <h2>Individual Interview Phases</h2>
+
+            <p>
+                Practice individual interview phases independently.
+                Phase 3 includes technical and specialization-specific
+                questions for your selected role.
+            </p>
+
+            <div id="phase-list" class="phase-grid">
+                <p class="loading-message">Loading interview phases...</p>
+            </div>
+        </div>
+
+        <!-- Interview question screen -->
+        <div class="card interview-screen" id="interviewScreen">
+
+            <!-- Phase 3 specialization selection -->
+            <div id="specializationSetup" style="display: none;">
+                <h2>Select Your Specialization</h2>
+
+                <p>
+                    Choose your specialization to load the relevant
+                    Phase 3 technical questions.
+                </p>
+
+                <select id="specializationSelect"
+                        class="specialization-select">
+                    <option value="AI & ML">AI & ML</option>
+                    <option value="Data Science">Data Science</option>
+                    <option value="Cybersecurity">Cybersecurity</option>
+                    <option value="Cloud & DevOps">Cloud & DevOps</option>
+                    <option value="Full Stack Development">
+                        Full Stack Development
+                    </option>
+                    <option value="Mobile App Development">
+                        Mobile App Development
+                    </option>
+                </select>
+
+                <button class="button" id="loadSpecializationQuestions">
+                    Load Questions
+                </button>
+            </div>
+
+            <!-- Question display -->
+            <div id="questionScreen" style="display: none;">
+
+                <div class="interview-header">
+                    <div>
+                        <h2 id="interviewTitle">Interview Phase</h2>
+                        <p class="progress-text" id="questionProgress"></p>
+                    </div>
+
+                    <button class="button close-button" id="closeInterview">
+                        Exit Practice
+                    </button>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+
+                <p class="question-meta" id="questionMeta"></p>
+
+                <div class="question-text" id="questionText"></div>
+
+                <div class="answer-area">
+                    <label>Your Answer</label>
+                    <div id="answerContainer"></div>
+                </div>
+
+                <div class="interview-actions">
+                    <button class="button secondary-button" id="previousQuestion">
+                        Previous
+                    </button>
+
+                    <button class="button" id="nextQuestion">
+                        Next
+                    </button>
+                </div>
+
+                <div class="message-box" id="practiceMessage" style="display: none;">
+                    Your answers are saved in this page while you move between questions. They are submitted to the database when you finish the phase.
+                </div>
+            </div>
+
+            <!-- Practice completion -->
+            <div id="practiceComplete" style="display: none;">
+                <h2>Practice Session Completed</h2>
+
+                <p id="completionSummary"></p>
+
+                <div class="message-box">
+                    Your submitted answers are saved and scored by the backend. Objective questions are automatically scored; written answers may require manual evaluation.
+                </div>
+
+                <button class="button" id="returnHome">
+                    Return to Interview Phases
+                </button>
+        </div>
+
+            <!-- Final complete interview report -->
+            <div id="finalReport" class="card final-report">
+                <h2>Complete Interview Report</h2>
+                <p id="reportDate"></p>
+
+                <div class="report-banner">
+                    <h3>Interview Completed</h3>
+                    <p>You passed all currently enabled interview phases (Phases 1–3).</p>
+                </div>
+
+                <div class="report-stats">
+                    <div class="report-stat">
+                        <strong id="overallScore">0/0</strong>
+                        <span>Overall Score</span>
+                    </div>
+                    <div class="report-stat">
+                        <strong id="overallPercentage">0%</strong>
+                        <span>Overall Percentage</span>
+                    </div>
+                    <div class="report-stat">
+                        <strong id="overallAnswered">0/0</strong>
+                        <span>Questions Answered</span>
+                    </div>
+                </div>
+
+                <h3>Phase-wise Performance</h3>
+                <div id="phaseReportList"></div>
+
+                <div class="message-box">
+                    Individual phase results have been saved to the database. Phases 4 and 5 are not enabled in this version.
+                </div>
+
+                <div class="report-actions">
+                    <button class="button" id="printReport">Print / Save Report</button>
+                    <button class="button secondary-button" id="reportReturn">Return to Interview Phases</button>
+                </div>
+            </div>
+
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:8000";
+
+        // Authenticated student details are loaded from the backend profile API.
+        let authToken = localStorage.getItem("camphire_student_token") || "";
+        let STUDENT_ID = "";
+        let DEPARTMENT = "";
+        let studentProfile = null;
+        const COMPLETE_PHASES = [1, 2, 3]; // Phases 4 and 5 are not enabled yet.
+
+        let currentPhase = null;
+        let currentSpecialization = "ALL";
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let attemptId = null;
+        let completeInterviewMode = false;
+        let completePhaseIndex = 0;
+        let completePhaseResults = [];
+        let submitting = false;
+
+        const phaseList = document.getElementById("phase-list");
+        const interviewScreen = document.getElementById("interviewScreen");
+        const specializationSetup = document.getElementById("specializationSetup");
+        const questionScreen = document.getElementById("questionScreen");
+        const practiceComplete = document.getElementById("practiceComplete");
+
+        async function readApiError(response) {
+            try {
+                const data = await response.json();
+                return data.detail || data.message || `Request failed (${response.status})`;
+            } catch {
+                return `Request failed (${response.status})`;
+            }
+        }
+
+        function showAuthMessage(id, message, type = "error") {
+            const box = document.getElementById(id);
+            box.textContent = message;
+            box.className = `auth-message ${type}`;
+        }
+
+        function clearAuthMessages() {
+            ["loginMessage", "registerMessage"].forEach(id => {
+                const box = document.getElementById(id);
+                box.textContent = "";
+                box.className = "auth-message";
+            });
+        }
+
+        function showLoginForm() {
+            clearAuthMessages();
+            document.getElementById("studentLoginForm").style.display = "block";
+            document.getElementById("studentRegisterForm").style.display = "none";
+        }
+
+        function showRegisterForm() {
+            clearAuthMessages();
+            document.getElementById("studentLoginForm").style.display = "none";
+            document.getElementById("studentRegisterForm").style.display = "block";
+        }
+
+        async function loadStudentProfile() {
+            const response = await fetch(`${API_BASE}/student/profile`, {
+                headers: { "Authorization": `Bearer ${authToken}` }
+            });
+            if (!response.ok) throw new Error(await readApiError(response));
+            const data = await response.json();
+            studentProfile = data.student || data.profile || data;
+            STUDENT_ID = studentProfile.registration_number;
+            DEPARTMENT = studentProfile.department;
+            if (!STUDENT_ID || !DEPARTMENT) {
+                throw new Error("Student profile is missing registration number or department.");
+            }
+            document.getElementById("studentProfileLabel").textContent =
+                `${studentProfile.student_name}\n${STUDENT_ID}`;
+            document.body.classList.add("authenticated");
+            document.getElementById("authScreen").style.display = "none";
+            await loadPhases();
+        }
+
+        async function handleStudentLogin(event) {
+            event.preventDefault();
+            const button = document.getElementById("loginButton");
+            button.disabled = true;
+            button.textContent = "Logging in...";
+            try {
+                const response = await fetch(`${API_BASE}/student/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        registration_number: document.getElementById("loginRegistration").value.trim(),
+                        password: document.getElementById("loginPassword").value
+                    })
+                });
+                if (!response.ok) throw new Error(await readApiError(response));
+                const data = await response.json();
+                authToken = data.token || data.access_token;
+                if (!authToken) throw new Error("Login response did not include an access token.");
+                localStorage.setItem("camphire_student_token", authToken);
+                await loadStudentProfile();
+            } catch (error) {
+                localStorage.removeItem("camphire_student_token");
+                authToken = "";
+                showAuthMessage("loginMessage", error.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = "Login";
+            }
+        }
+
+        async function handleStudentRegistration(event) {
+            event.preventDefault();
+            const password = document.getElementById("registerPassword").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            if (password !== confirmPassword) {
+                showAuthMessage("registerMessage", "Passwords do not match.");
+                return;
+            }
+            const button = document.getElementById("registerButton");
+            button.disabled = true;
+            button.textContent = "Registering...";
+            try {
+                const payload = {
+                    student_name: document.getElementById("registerName").value.trim(),
+                    campus_id: document.getElementById("registerCampus").value.trim(),
+                    registration_number: document.getElementById("registerNumber").value.trim(),
+                    department: document.getElementById("registerDepartment").value.trim(),
+                    specialization: document.getElementById("registerSpecialization").value.trim(),
+                    password
+                };
+                const response = await fetch(`${API_BASE}/student/register`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(await readApiError(response));
+                showLoginForm();
+                document.getElementById("loginRegistration").value = payload.registration_number;
+                showAuthMessage("loginMessage", "Registration successful. Please log in.", "success");
+                document.getElementById("studentRegisterForm").reset();
+            } catch (error) {
+                showAuthMessage("registerMessage", error.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = "Register";
+            }
+        }
+
+        function logoutStudent() {
+            localStorage.removeItem("camphire_student_token");
+            authToken = "";
+            STUDENT_ID = "";
+            DEPARTMENT = "";
+            studentProfile = null;
+            document.body.classList.remove("authenticated");
+            document.getElementById("authScreen").style.display = "flex";
+            document.getElementById("loginPassword").value = "";
+            showLoginForm();
+        }
+
+        document.getElementById("showRegister").addEventListener("click", showRegisterForm);
+        document.getElementById("showLogin").addEventListener("click", showLoginForm);
+        document.getElementById("studentLoginForm").addEventListener("submit", handleStudentLogin);
+        document.getElementById("studentRegisterForm").addEventListener("submit", handleStudentRegistration);
+        document.getElementById("studentLogout").addEventListener("click", event => {
+            event.preventDefault();
+            logoutStudent();
+        });
+
+        function showInterviewScreen() {
+            interviewScreen.style.display = "block";
+            interviewScreen.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        async function loadPhases() {
+            try {
+                const response = await fetch(`${API_BASE}/phases`);
+                if (!response.ok) throw new Error(await readApiError(response));
+
+                const data = await response.json();
+                phaseList.innerHTML = "";
+
+                if (!data.phases || data.phases.length === 0) {
+                    phaseList.innerHTML =
+                        "<p class='loading-message'>No interview phases available.</p>";
+                    return;
+                }
+
+                data.phases.forEach(phase => {
+                    const isAvailable =
+                        phase.individual_enabled === true ||
+                        phase.individual_enabled === 1;
+
+                    const phaseCard = document.createElement("div");
+                    phaseCard.className = "phase-card";
+
+                    const phaseNumber = document.createElement("div");
+                    phaseNumber.className = "phase-number";
+                    phaseNumber.textContent = `PHASE ${phase.phase_number}`;
+
+                    const title = document.createElement("h3");
+                    title.textContent = phase.phase_name;
+
+                    const description = document.createElement("p");
+                    description.className = "phase-description";
+                    description.textContent = phase.focus_scope;
+
+                    const status = document.createElement("span");
+                    status.className = isAvailable ? "status available" : "status unavailable";
+                    status.textContent = isAvailable ? "Available" : "Not Available";
+
+                    const startButton = document.createElement("button");
+                    startButton.className = "phase-start";
+                    startButton.textContent = isAvailable ? "Start Interview" : "Currently Unavailable";
+                    startButton.disabled = !isAvailable;
+                    startButton.addEventListener("click", () => startPhase(phase.phase_number));
+
+                    phaseCard.append(phaseNumber, title, description, status, startButton);
+                    phaseList.appendChild(phaseCard);
+                });
+            } catch (error) {
+                phaseList.innerHTML = `
+                    <p class="loading-message">
+                        Unable to load interview phases. Make sure the backend is running
+                        and the API address is correct.
+                    </p>`;
+                console.error("Phase loading error:", error);
+            }
+        }
+
+        function startPhase(phaseNumber) {
+            currentPhase = phaseNumber;
+            currentQuestionIndex = 0;
+            questions = [];
+            answers = {};
+            attemptId = null;
+
+            showInterviewScreen();
+            practiceComplete.style.display = "none";
+            document.getElementById("finalReport").style.display = "none";
+            questionScreen.style.display = "none";
+            specializationSetup.style.display = phaseNumber === 3 ? "block" : "none";
+
+            if (phaseNumber === 3) {
+                document.getElementById("specializationSelect").value = "AI & ML";
+                currentSpecialization = "AI & ML";
+            } else {
+                currentSpecialization = "ALL";
+                beginInterviewAttempt();
+            }
+        }
+
+        async function beginInterviewAttempt() {
+            if (currentPhase === 3) {
+                currentSpecialization =
+                    document.getElementById("specializationSelect").value;
+            }
+
+            const loadButton = document.getElementById("loadSpecializationQuestions");
+            if (loadButton) {
+                loadButton.disabled = true;
+                loadButton.textContent = "Starting Interview...";
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/interview/start`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${authToken}` },
+                    body: JSON.stringify({
+                        student_id: STUDENT_ID,
+                        department: DEPARTMENT,
+                        specialization: currentSpecialization,
+                        phase_number: currentPhase
+                    })
+                });
+
+                if (!response.ok) throw new Error(await readApiError(response));
+
+                const data = await response.json();
+                attemptId = data.attempt_id;
+                questions = data.questions || [];
+
+                if (!attemptId || questions.length === 0) {
+                    throw new Error("The backend did not return an interview attempt or questions.");
+                }
+
+                currentQuestionIndex = 0;
+                specializationSetup.style.display = "none";
+                practiceComplete.style.display = "none";
+                questionScreen.style.display = "block";
+
+                document.getElementById("interviewTitle").textContent =
+                    `Phase ${currentPhase} Interview`;
+                document.getElementById("practiceMessage").style.display = "none";
+                renderQuestion();
+            } catch (error) {
+                console.error("Interview start error:", error);
+                alert(`Unable to start interview:\n${error.message}`);
+                if (currentPhase === 3) {
+                    specializationSetup.style.display = "block";
+                } else {
+                    closeInterview();
+                }
+            } finally {
+                if (loadButton) {
+                    loadButton.disabled = false;
+                    loadButton.textContent = "Load Questions";
+                }
+            }
+        }
+
+        function renderQuestion() {
+            const question = questions[currentQuestionIndex];
+            if (!question) return;
+
+            const questionNumber = currentQuestionIndex + 1;
+            const totalQuestions = questions.length;
+
+            document.getElementById("questionProgress").textContent =
+                `Question ${questionNumber} of ${totalQuestions}`;
+            document.getElementById("progressBar").style.width =
+                `${(questionNumber / totalQuestions) * 100}%`;
+            document.getElementById("questionMeta").textContent =
+                `${question.difficulty || "Question"} • ${question.marks || 0} marks`;
+            document.getElementById("questionText").textContent = question.question_text || "";
+
+            const answerContainer = document.getElementById("answerContainer");
+            answerContainer.innerHTML = "";
+            const savedAnswer = answers[question.id] || "";
+
+            const options = [
+                question.option_a,
+                question.option_b,
+                question.option_c,
+                question.option_d
+            ];
+            const hasOptions = options.some(option => option && String(option).trim() !== "");
+
+            if (hasOptions) {
+                const optionLetters = ["A", "B", "C", "D"];
+
+                options.forEach((option, index) => {
+                    if (!option || String(option).trim() === "") return;
+
+                    const label = document.createElement("label");
+                    label.className = "mcq-option";
+
+                    const radio = document.createElement("input");
+                    radio.type = "radio";
+                    radio.name = "mcqAnswer";
+                    radio.value = optionLetters[index];
+                    radio.checked = savedAnswer === optionLetters[index];
+                    radio.addEventListener("change", () => {
+                        answers[question.id] = radio.value;
+                    });
+
+                    const optionText = document.createElement("span");
+                    optionText.textContent = `${optionLetters[index]}. ${option}`;
+
+                    label.append(radio, optionText);
+                    answerContainer.appendChild(label);
+                });
+            } else {
+                const textarea = document.createElement("textarea");
+                textarea.className = "answer-text";
+                textarea.placeholder = "Type your answer here...";
+                textarea.value = savedAnswer;
+                textarea.addEventListener("input", () => {
+                    answers[question.id] = textarea.value;
+                });
+                answerContainer.appendChild(textarea);
+            }
+
+            document.getElementById("previousQuestion").disabled = currentQuestionIndex === 0;
+            document.getElementById("nextQuestion").textContent =
+                currentQuestionIndex === totalQuestions - 1 ? "Submit Phase" : "Next Question";
+        }
+
+        document.getElementById("nextQuestion").addEventListener("click", async () => {
+            if (submitting) return;
+
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                await submitCurrentPhase();
+            }
+        });
+
+        document.getElementById("previousQuestion").addEventListener("click", () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        });
+
+        async function submitCurrentPhase() {
+            if (!attemptId) {
+                alert("Interview attempt is missing. Please start the phase again.");
+                return;
+            }
+
+            const unanswered = questions.filter(question =>
+                !String(answers[question.id] || "").trim()
+            ).length;
+
+            if (unanswered > 0 &&
+                !confirm(`You have ${unanswered} unanswered question(s). Submit this phase anyway?`)) {
+                return;
+            }
+
+            submitting = true;
+            const submitButton = document.getElementById("nextQuestion");
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
+
+            try {
+                const answerPayload = questions.map(question => ({
+                    question_id: question.id,
+                    answer_text: String(answers[question.id] || "")
+                }));
+
+                const response = await fetch(`${API_BASE}/interview/${attemptId}/submit`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${authToken}` },
+                    body: JSON.stringify({ answers: answerPayload })
+                });
+
+                if (!response.ok) throw new Error(await readApiError(response));
+
+                const result = await response.json();
+                showPhaseResult(result);
+            } catch (error) {
+                console.error("Submission error:", error);
+                alert(`Could not submit your answers:\n${error.message}`);
+            } finally {
+                submitting = false;
+                submitButton.disabled = false;
+                renderQuestion();
+            }
+        }
+
+        function showPhaseResult(result) {
+            questionScreen.style.display = "none";
+            specializationSetup.style.display = "none";
+            document.getElementById("finalReport").style.display = "none";
+            practiceComplete.style.display = "block";
+
+            const passed = Boolean(result.passed);
+            const resultText =
+                `Phase ${result.phase_number} ${passed ? "passed" : "not passed"}. ` +
+                `Score: ${result.score}/${result.total_marks} (${result.percentage}%). ` +
+                `Answered: ${result.answered_questions}/${result.total_questions}. ` +
+                `Required score: ${result.passing_score}.`;
+
+            document.getElementById("completionSummary").textContent = resultText;
+
+            const resultMessage = practiceComplete.querySelector(".message-box");
+            resultMessage.textContent = passed
+                ? "Your phase result has been saved to the database."
+                : "Your phase result has been saved. You need to meet the passing score to continue.";
+
+            const returnButton = document.getElementById("returnHome");
+            returnButton.textContent = "Return to Interview Phases";
+            returnButton.onclick = closeInterview;
+
+            if (completeInterviewMode) {
+                completePhaseResults.push({
+                    phase_number: result.phase_number,
+                    attempt_id: result.attempt_id || attemptId,
+                    score: Number(result.score) || 0,
+                    total_marks: Number(result.total_marks) || 0,
+                    percentage: Number(result.percentage) || 0,
+                    answered_questions: Number(result.answered_questions) || 0,
+                    total_questions: Number(result.total_questions) || 0,
+                    passing_score: Number(result.passing_score) || 0,
+                    passed: passed
+                });
+
+                if (passed && completePhaseIndex < COMPLETE_PHASES.length - 1) {
+                    completePhaseIndex++;
+                    const nextPhase = COMPLETE_PHASES[completePhaseIndex];
+                    resultMessage.textContent +=
+                        ` Next, continue to Phase ${nextPhase}.`;
+
+                    returnButton.textContent = `Continue to Phase ${nextPhase}`;
+                    returnButton.onclick = () => startCompletePhase(nextPhase);
+                } else if (passed) {
+                    completeInterviewMode = false;
+                    renderFinalReport();
+                } else {
+                    completeInterviewMode = false;
+                    resultMessage.textContent +=
+                        " The complete interview flow has stopped because this phase was not passed.";
+                }
+            }
+        }
+
+        function renderFinalReport() {
+            practiceComplete.style.display = "none";
+
+            const report = document.getElementById("finalReport");
+            report.style.display = "block";
+
+            const totalScore = completePhaseResults.reduce(
+                (sum, phase) => sum + phase.score, 0
+            );
+            const totalMarks = completePhaseResults.reduce(
+                (sum, phase) => sum + phase.total_marks, 0
+            );
+            const answered = completePhaseResults.reduce(
+                (sum, phase) => sum + phase.answered_questions, 0
+            );
+            const totalQuestions = completePhaseResults.reduce(
+                (sum, phase) => sum + phase.total_questions, 0
+            );
+            const overallPercentage = totalMarks
+                ? (totalScore / totalMarks * 100).toFixed(2)
+                : "0.00";
+
+            document.getElementById("reportDate").textContent =
+                `Generated on ${new Date().toLocaleString()}`;
+            document.getElementById("overallScore").textContent =
+                `${totalScore}/${totalMarks}`;
+            document.getElementById("overallPercentage").textContent =
+                `${overallPercentage}%`;
+            document.getElementById("overallAnswered").textContent =
+                `${answered}/${totalQuestions}`;
+
+            const phaseReportList = document.getElementById("phaseReportList");
+            phaseReportList.innerHTML = "";
+
+            completePhaseResults.forEach(phase => {
+                const item = document.createElement("div");
+                item.className = "report-phase";
+
+                const details = document.createElement("div");
+                const title = document.createElement("h4");
+                title.textContent = `Phase ${phase.phase_number}`;
+                const description = document.createElement("p");
+                description.textContent =
+                    `Score: ${phase.score}/${phase.total_marks} (${phase.percentage}%) • ` +
+                    `Answered: ${phase.answered_questions}/${phase.total_questions} • ` +
+                    `Passing score: ${phase.passing_score}`;
+                details.append(title, description);
+
+                const status = document.createElement("strong");
+                status.textContent = phase.passed ? "PASSED" : "NOT PASSED";
+                status.style.color = phase.passed ? "#166534" : "#991b1b";
+
+                item.append(details, status);
+                phaseReportList.appendChild(item);
+            });
+
+            document.getElementById("printReport").onclick = () => window.print();
+            document.getElementById("reportReturn").onclick = closeInterview;
+            report.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function startCompletePhase(phaseNumber) {
+            startPhase(phaseNumber);
+        }
+
+        function closeInterview() {
+            if (submitting) return;
+            interviewScreen.style.display = "none";
+            questionScreen.style.display = "none";
+            specializationSetup.style.display = "none";
+            practiceComplete.style.display = "none";
+            document.getElementById("finalReport").style.display = "none";
+            completeInterviewMode = false;
+            attemptId = null;
+        }
+
+        document.getElementById("closeInterview").addEventListener("click", () => {
+            if (attemptId && !confirm("Exit this interview? Your current answers will not be submitted.")) {
+                return;
+            }
+            closeInterview();
+        });
+
+        document.getElementById("loadSpecializationQuestions")
+            .addEventListener("click", beginInterviewAttempt);
+
+        document.getElementById("completeInterviewButton")
+            .addEventListener("click", () => {
+                completeInterviewMode = true;
+                completePhaseIndex = 0;
+                completePhaseResults = [];
+                document.getElementById("finalReport").style.display = "none";
+                startCompletePhase(COMPLETE_PHASES[0]);
+            });
+
+        async function initializeStudentSession() {
+            if (!authToken) return;
+            try {
+                await loadStudentProfile();
+            } catch (error) {
+                console.warn("Saved student session is no longer valid:", error);
+                logoutStudent();
+            }
+        }
+
+        initializeStudentSession();
+    </script>
+
+</body>
+</html>

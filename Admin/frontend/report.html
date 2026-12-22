@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampHire Admin - Interview Report</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f3f5fb;color:#24233f}.layout{display:flex;min-height:100vh}
+.sidebar{width:230px;background:#211f45;color:white;padding:22px 15px;flex-shrink:0}
+.brand{font-size:23px;font-weight:bold;padding:0 12px}.brand-subtitle{font-size:12px;color:#b9b7d4;padding:7px 12px 30px}
+.nav-title{font-size:11px;color:#aaa8c8;padding:0 12px;margin:15px 0 10px;text-transform:uppercase}
+.nav-item{display:block;width:100%;padding:13px 12px;margin-bottom:5px;border:0;border-radius:6px;background:transparent;color:#e6e5f2;text-align:left;font-size:14px;cursor:pointer}
+.nav-item:hover,.nav-item.active{background:#38345f;color:white}.divider{border:0;border-top:1px solid #454267;margin:20px 0}
+.admin-profile{display:flex;align-items:center;gap:10px;padding:15px 10px;margin-top:25px;border-top:1px solid #454267}
+.avatar{width:35px;height:35px;border-radius:50%;background:#625d91;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.admin-name{font-size:13px;font-weight:bold}.admin-role{font-size:11px;color:#b9b7d4;margin-top:4px}
+.main-content{flex:1;min-width:0;padding:28px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}
+.page-title{font-size:27px;margin-bottom:8px}.page-description{color:#77758f;font-size:14px}
+.top-label{font-size:13px;color:#77758f;background:white;padding:12px 16px;border:1px solid #e5e7f0;border-radius:7px}
+.notice{background:#eef2ff;border:1px solid #d9e1ff;color:#45416e;padding:14px 16px;border-radius:7px;font-size:13px;margin-bottom:22px}
+.notice.error{background:#fff0f0;border-color:#efcaca;color:#a22}
+.section{background:white;padding:24px;border-radius:10px;border:1px solid #e5e7f0;margin-bottom:22px}
+.section-title{font-size:19px;margin-bottom:18px}.details-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.detail-card{background:#f8f9fd;border:1px solid #e5e7f0;border-radius:8px;padding:16px;min-width:0}
+.detail-label{color:#77758f;font-size:12px;margin-bottom:8px}.detail-value{color:#24233f;font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+.score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.score-card{background:white;border:1px solid #e5e7f0;border-radius:10px;padding:20px}
+.score-value{font-size:28px;font-weight:bold;margin-bottom:7px}.score-label{color:#77758f;font-size:12px}
+.answer-card{border:1px solid #e5e7f0;border-radius:8px;padding:16px;margin-bottom:12px;background:#fafbff}
+.answer-card h3{font-size:14px;margin-bottom:12px}.answer-card p{font-size:13px;line-height:1.6;margin-top:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.answer-card strong{color:#45416e}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.button{padding:11px 16px;border:0;border-radius:6px;background:#211f45;color:white;cursor:pointer;font-size:13px}
+.button.secondary{background:#e8eaf3;color:#24233f}.button:hover{opacity:.92}
+.empty-report{text-align:center;padding:35px 20px;border:1px dashed #cdd1e2;border-radius:8px;background:#fafbff}
+.empty-report h3{font-size:17px;margin-bottom:10px}.empty-report p{color:#77758f;font-size:13px;line-height:1.6;max-width:600px;margin:0 auto}
+.section-intro{color:#77758f;font-size:13px;margin:-8px 0 18px}
+@media(max-width:1000px){.details-grid,.score-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.layout{flex-direction:column}.sidebar{width:100%}.main-content{padding:18px}.topbar{align-items:flex-start;flex-direction:column}.details-grid,.score-grid{grid-template-columns:1fr}}
+@media print{.sidebar,.actions{display:none}.main-content{padding:10px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="brand">◇ CampHire</div><div class="brand-subtitle">Administration Portal</div>
+<div class="nav-title">Main Menu</div>
+<button class="nav-item" type="button" onclick="goBack()">▦ Dashboard</button>
+<button class="nav-item active" type="button">♙ Interview Manager</button>
+<button class="nav-item" type="button">✓ Eligibility Review</button>
+<button class="nav-item" type="button">▤ Interview Records</button>
+<hr class="divider">
+<div class="nav-title">Management</div>
+<button class="nav-item" type="button">⚙ Question Bank</button>
+<button class="nav-item" type="button">⚑ Notifications</button>
+<button class="nav-item" type="button">⚙ Settings</button>
+<div class="admin-profile"><div class="avatar">A</div><div><div class="admin-name">Administrator</div><div class="admin-role">Admin Account</div></div></div>
+</aside>
+<main class="main-content">
+<header class="topbar"><div><h1 class="page-title">Interview Report</h1><p class="page-description">Review the student's submitted interview attempt.</p></div><div class="top-label">CampHire Administration</div></header>
+<div class="notice" id="reportNotice" role="status">Loading interview report...</div>
+<section class="section">
+<h2 class="section-title">Student &amp; Attempt Details</h2>
+<div class="details-grid">
+<div class="detail-card"><div class="detail-label">Registration Number</div><div class="detail-value" id="regNo">Loading...</div></div>
+<div class="detail-card"><div class="detail-label">Campus ID</div><div class="detail-value" id="campusId">Loading...</div></div>
+<div class="detail-card"><div class="detail-label">Student Name</div><div class="detail-value" id="studentName">Loading...</div></div>
+<div class="detail-card"><div class="detail-label">Department</div><div class="detail-value" id="department">Loading...</div></div>
+<div class="detail-card"><div class="detail-label">Specialization</div><div class="detail-value" id="specialization">Loading...</div></div>
+<div class="detail-card"><div class="detail-label">Interview Type</div><div class="detail-value" id="interviewType">Loading...</div></div>
+<div class="detail-card"><div class="detail-label">Attempt Date &amp; Time</div><div class="detail-value" id="attemptDate">Loading...</div></div>
+<div class="detail-card"><div class="detail-label">Completion Date &amp; Time</div><div class="detail-value" id="completedDate">Loading...</div></div>
+<div class="detail-card"><div class="detail-label">Report / Attempt ID</div><div class="detail-value" id="reportId">Not specified</div></div>
+</div></section>
+<section class="score-grid" aria-label="Report score summary">
+<div class="score-card"><div class="score-value" id="scoreValue">—</div><div class="score-label">Score</div></div>
+<div class="score-card"><div class="score-value" id="percentageValue">—</div><div class="score-label">Percentage</div></div>
+<div class="score-card"><div class="score-value" id="resultValue">—</div><div class="score-label">Phase Result</div></div>
+</section>
+<section class="section">
+<h2 class="section-title">Submitted Answers &amp; Performance</h2>
+<p class="section-intro">Questions, student responses, expected answers, marks and feedback recorded for this attempt.</p>
+<div id="answersContainer"><div class="empty-report"><h3>Loading report data...</h3><p>Please wait while the saved interview information is retrieved.</p></div></div>
+</section>
+<section class="section">
+<h2 class="section-title">Admin Review</h2>
+<p class="section-intro">Review the attempt here. Eligibility remarks are managed from the Interview Manager dashboard.</p>
+<div class="detail-card"><div class="detail-label">Interview Status</div><div class="detail-value" id="adminStatus">Loading...</div></div>
+<div class="actions"><button class="button secondary" type="button" onclick="goBack()">Back to Interview Manager</button><button class="button" type="button" onclick="window.print()">Print Report</button></div>
+</section>
+</main></div>
+<script>
+const ADMIN_API_BASE = "http://127.0.0.1:8001";
+const params = new URLSearchParams(window.location.search);
+const reportId = params.get("report_id");
+
+function goBack(){window.location.href="dashboard.html";}
+function setText(id,value){
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.textContent=(value===null||value===undefined||value==="")?"Not available":String(value);
+}
+function getAdminToken(){
+    // Admin login stores the token in sessionStorage.
+    // Check sessionStorage first to match login.html.
+    const keys = ["adminToken", "admin_token", "camphire_admin_token", "token"];
+
+    for (const key of keys) {
+        const sessionValue = sessionStorage.getItem(key);
+        if (sessionValue) return sessionValue;
+
+        // Fallback in case an older page stored the token in localStorage.
+        const localValue = localStorage.getItem(key);
+        if (localValue) return localValue;
+    }
+
+    return null;
+}
+function formatDate(value){
+    if(!value)return "Not available";
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?String(value):date.toLocaleString();
+}
+function displayAnswers(answers){
+    const container=document.getElementById("answersContainer");
+    container.innerHTML="";
+    if(!Array.isArray(answers)||answers.length===0){
+        container.innerHTML='<div class="empty-report"><h3>No answer records found</h3><p>The API did not return saved answers for this interview attempt.</p></div>';
+        return;
+    }
+    answers.forEach((answer,index)=>{
+        const card=document.createElement("article");
+        card.className="answer-card";
+        const heading=document.createElement("h3");
+        heading.textContent=`Question ${index+1} | Phase ${answer.phase_number??answer.phase??"N/A"}`;
+        card.appendChild(heading);
+        const fields=[
+            ["Question",answer.question??answer.question_text],
+            ["Student Answer",answer.student_answer??answer.answer_text??answer.answer],
+            ["Expected Answer",answer.expected_answer??answer.correct_answer],
+            ["Marks",answer.marks_obtained??answer.score],
+            ["Feedback",answer.feedback]
+        ];
+        fields.forEach(([labelText,value])=>{
+            const p=document.createElement("p");
+            const label=document.createElement("strong");
+            label.textContent=labelText+": ";
+            p.appendChild(label);
+            p.appendChild(document.createTextNode(value===null||value===undefined||value===""?"Not available":String(value)));
+            card.appendChild(p);
+        });
+        container.appendChild(card);
+    });
+}
+async function loadReport(){
+    const notice=document.getElementById("reportNotice");
+    if(!reportId){
+        notice.textContent="Report ID is missing. Open this page using the Report button in the Interview Manager dashboard.";
+        notice.classList.add("error");setText("adminStatus","Report ID missing");return;
+    }
+    setText("reportId",reportId);
+    const token=getAdminToken();
+    if(!token){
+        notice.textContent="Admin login session was not found. Log in again, then open the report from the dashboard.";
+        notice.classList.add("error");setText("adminStatus","Not authenticated");return;
+    }
+    try{
+        const response=await fetch(`${ADMIN_API_BASE}/admin/reports/${encodeURIComponent(reportId)}`,{
+            method:"GET",
+            headers:{"Authorization":`Bearer ${token}`,"Accept":"application/json"}
+        });
+        let data;
+        try{data=await response.json();}
+        catch{throw new Error(`The Admin API returned an invalid response (HTTP ${response.status}).`);}
+        if(!response.ok)throw new Error(data.detail||data.message||`Request failed with HTTP ${response.status}.`);
+
+        // Expected response: {student:{}, interview:{}, summary:{}, answers:[]}
+        const report=data.report||data;
+        const student=report.student||{};
+        const interview=report.interview||{};
+        const summary=report.summary||{};
+
+        setText("studentName",student.name??student.student_name);
+        setText("regNo",student.registration_number??student.reg_no);
+        setText("campusId",student.campus_id);
+        setText("department",student.department);
+        setText("specialization",student.specialization);
+        setText("interviewType",interview.type??interview.interview_mode??report.interview_mode);
+        setText("attemptDate",formatDate(interview.started_at??report.started_at));
+        setText("completedDate",formatDate(interview.completed_at??report.completed_at));
+        setText("adminStatus",interview.status??report.status);
+
+        const obtained=summary.obtained_marks??summary.total_score??report.total_score;
+        const maximum=summary.total_marks;
+        setText("scoreValue",obtained===undefined||obtained===null?"Not available":
+            (maximum!==undefined&&maximum!==null?`${obtained} / ${maximum}`:obtained));
+        const percentage=summary.percentage??report.percentage;
+        setText("percentageValue",percentage===undefined||percentage===null?"Not available":`${percentage}%`);
+        setText("resultValue",summary.result??summary.phase_result??report.result??report.status);
+        displayAnswers(report.answers??report.questions??[]);
+        notice.textContent=`Report ${reportId} loaded successfully.`;
+        notice.classList.remove("error");
+    }catch(error){
+        console.error("Interview report loading error:",error);
+        notice.textContent=`Unable to load report: ${error.message}`;
+        notice.classList.add("error");setText("adminStatus","Report could not be loaded");
+    }
+}
+loadReport();
+</script>
+</body>
+</html>

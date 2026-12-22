@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampHire Admin - Interview Manager</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fb;
+            color: #24233f;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 230px;
+            background: #211f45;
+            color: white;
+            padding: 22px 15px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 0 12px;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: #b9b7d4;
+            padding: 7px 12px 30px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            color: #aaa8c8;
+            padding: 0 12px;
+            margin: 15px 0 10px;
+            text-transform: uppercase;
+        }
+
+        .nav-item {
+            display: block;
+            width: 100%;
+            padding: 13px 12px;
+            margin-bottom: 5px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #e6e5f2;
+            text-align: left;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #38345f;
+            color: white;
+        }
+
+        .divider {
+            border: 0;
+            border-top: 1px solid #454267;
+            margin: 20px 0;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 10px;
+            margin-top: 25px;
+            border-top: 1px solid #454267;
+        }
+
+        .avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #625d91;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .admin-name {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .admin-role {
+            font-size: 11px;
+            color: #b9b7d4;
+            margin-top: 4px;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 28px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .page-description {
+            color: #77758f;
+            font-size: 14px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .top-label {
+            font-size: 13px;
+            color: #77758f;
+            background: white;
+            padding: 12px 16px;
+            border: 1px solid #e5e7f0;
+            border-radius: 7px;
+            white-space: nowrap;
+        }
+
+        .logout-button {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 7px;
+            background: #211f45;
+            color: white;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .logout-button:hover {
+            background: #38345f;
+        }
+
+        .notice {
+            background: #eef2ff;
+            border: 1px solid #d9e1ff;
+            color: #45416e;
+            padding: 14px 16px;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .overview-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e5e7f0;
+        }
+
+        .card-label {
+            font-size: 13px;
+            color: #77758f;
+            margin-bottom: 14px;
+        }
+
+        .card-value {
+            font-size: 29px;
+            font-weight: bold;
+            color: #211f45;
+        }
+
+        .card-note {
+            font-size: 12px;
+            color: #77758f;
+            margin-top: 9px;
+        }
+
+        .section {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            border: 1px solid #e5e7f0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 19px;
+        }
+
+        .section-description {
+            font-size: 13px;
+            color: #77758f;
+            margin-top: 7px;
+        }
+
+        .search-box {
+            width: 280px;
+            max-width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #d9dbea;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .search-box:focus,
+        .eligibility-select:focus,
+        .remarks-input:focus {
+            border-color: #38345f;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .filter-control {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #d9dbea;
+            border-radius: 6px;
+            outline: none;
+            background: white;
+            color: #24233f;
+            font-size: 13px;
+        }
+
+        .filter-control:focus {
+            border-color: #38345f;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1450px;
+        }
+
+        th {
+            background: #f6f7fc;
+            color: #77758f;
+            font-size: 12px;
+            text-align: left;
+            padding: 15px 12px;
+            border-bottom: 1px solid #e5e7f0;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #eceef5;
+            font-size: 13px;
+            vertical-align: top;
+        }
+
+        tbody tr:hover {
+            background: #fafbff;
+        }
+
+        .student-name {
+            font-weight: bold;
+            color: #24233f;
+        }
+
+        .interview-type {
+            font-weight: bold;
+            color: #38345f;
+            white-space: nowrap;
+        }
+
+        .report-button,
+        .submit-button {
+            padding: 9px 13px;
+            border: 1px solid #d9dbea;
+            border-radius: 5px;
+            background: white;
+            color: #211f45;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .report-button:hover:not(:disabled) {
+            background: #f3f3fa;
+        }
+
+        .report-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+            background: #f3f4f8;
+            color: #77758f;
+        }
+
+        .remarks-container {
+            min-width: 270px;
+        }
+
+        .eligibility-select,
+        .remarks-input {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #d9dbea;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            background: white;
+            color: #24233f;
+            font-size: 12px;
+        }
+
+        .remarks-input {
+            resize: vertical;
+            min-height: 62px;
+        }
+
+        .submit-button {
+            background: #211f45;
+            color: white;
+            border: none;
+        }
+
+        .submit-button:hover {
+            background: #38345f;
+        }
+
+        .remark-status {
+            font-size: 11px;
+            color: #77758f;
+            margin-top: 7px;
+            line-height: 1.4;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 28px 15px;
+            color: #77758f;
+            font-size: 13px;
+        }
+
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 18px;
+            color: #77758f;
+            font-size: 12px;
+        }
+
+        @media (max-width: 1100px) {
+            .overview-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+
+            .topbar,
+            .section-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar-actions {
+                flex-wrap: wrap;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">◇ CampHire</div>
+        <div class="brand-subtitle">Administration Portal</div>
+
+        <div class="nav-title">Main Menu</div>
+
+        <button class="nav-item active" type="button">▦ Dashboard</button>
+        <button class="nav-item" type="button">♙ Interview Manager</button>
+        <button class="nav-item" type="button">✓ Eligibility Review</button>
+        <button class="nav-item" type="button">▤ Interview Records</button>
+
+        <hr class="divider">
+
+        <div class="nav-title">Management</div>
+
+        <button class="nav-item" type="button">⚙ Question Bank</button>
+        <button class="nav-item" type="button">⚑ Notifications</button>
+        <button class="nav-item" type="button">⚙ Settings</button>
+
+        <div class="admin-profile">
+            <div class="avatar" id="adminAvatar">A</div>
+
+            <div>
+                <div class="admin-name" id="adminName">Administrator</div>
+                <div class="admin-role">Admin Account</div>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1 class="page-title">Admin Dashboard</h1>
+                <p class="page-description">
+                    Manage student interview attempts, reports and eligibility decisions.
+                </p>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="top-label">CampHire Administration</div>
+                <button class="logout-button" id="logoutButton" type="button">
+                    Logout
+                </button>
+            </div>
+
+        </header>
+
+        <div class="notice" id="dashboardNotice">
+            Connecting to the Admin API and loading real interview attempts...
+            Student profile details and reports will appear when those modules are connected.
+        </div>
+
+        <section class="overview-grid">
+
+            <div class="overview-card">
+                <div class="card-label">Interview Attempts</div>
+                <div class="card-value" id="attemptCount">0</div>
+                <div class="card-note">Records received</div>
+            </div>
+
+            <div class="overview-card">
+                <div class="card-label">Reports Available</div>
+                <div class="card-value" id="reportCount">0</div>
+                <div class="card-note">Reports ready for review</div>
+            </div>
+
+            <div class="overview-card">
+                <div class="card-label">Pending Remarks</div>
+                <div class="card-value" id="pendingCount">0</div>
+                <div class="card-note">Awaiting admin decision</div>
+            </div>
+
+            <div class="overview-card">
+                <div class="card-label">Eligibility Approved</div>
+                <div class="card-value" id="approvedCount">0</div>
+                <div class="card-note">Approved by admin</div>
+            </div>
+
+        </section>
+
+        <section class="section">
+
+            <div class="section-header">
+
+                <div>
+                    <h2 class="section-title">Interview Manager</h2>
+                    <p class="section-description">
+                        Each student attempt appears as a separate row.
+                        Review the report and submit eligibility remarks.
+                    </p>
+                </div>
+
+                <input
+                    type="search"
+                    id="studentSearch"
+                    class="search-box"
+                    placeholder="Search student ID, Reg No, Campus ID or name..."
+                    aria-label="Search interview attempts"
+                >
+
+            </div>
+
+            <div class="filter-grid" aria-label="Filter interview attempts">
+                <select id="departmentFilter" class="filter-control" aria-label="Filter by department">
+                    <option value="">All Departments</option>
+                </select>
+
+                <select id="specializationFilter" class="filter-control" aria-label="Filter by specialization">
+                    <option value="">All Specializations</option>
+                </select>
+
+                <select id="interviewTypeFilter" class="filter-control" aria-label="Filter by interview type">
+                    <option value="">All Interview Types</option>
+                </select>
+
+                <select id="statusFilter" class="filter-control" aria-label="Filter by interview status">
+                    <option value="">All Statuses</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>REG_NO</th>
+                            <th>CAMPUS_ID</th>
+                            <th>NAME</th>
+                            <th>DEPARTMENT</th>
+                            <th>SPECIALIZATION</th>
+                            <th>INTERVIEW_TYPE</th>
+                            <th>REPORT</th>
+                            <th>REMARKS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="interviewAttemptsTable"></tbody>
+                </table>
+
+                <div class="empty-message" id="emptyMessage">
+                    No interview attempts have been received yet.
+                </div>
+
+            </div>
+
+            <div class="table-footer">
+                <span id="recordsSummary">0 interview attempts</span>
+                <span>Interview Manager</span>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    // ----------------------------------------
+    // Admin Login Protection
+    // ----------------------------------------
+
+    const adminToken = sessionStorage.getItem("adminToken");
+    const adminUsername = sessionStorage.getItem("adminUsername");
+    const ADMIN_API_BASE = "http://127.0.0.1:8001";
+
+    // Redirect to login if no token exists
+    if (!adminToken) {
+        window.location.replace("login.html");
+    }
+
+    // Display the logged-in admin username
+    if (adminUsername) {
+        document.getElementById("adminName").textContent = adminUsername;
+
+        document.getElementById("adminAvatar").textContent =
+            adminUsername.charAt(0).toUpperCase();
+    }
+
+    // Logout
+    document.getElementById("logoutButton").addEventListener("click", function () {
+        sessionStorage.removeItem("adminToken");
+        sessionStorage.removeItem("adminUsername");
+
+        window.location.replace("login.html");
+    });
+
+
+    // ----------------------------------------
+    // Interview Manager
+    // ----------------------------------------
+
+    // Real interview attempts are loaded from the Admin API.
+    let interviewAttempts = [];
+
+    const tableBody = document.getElementById("interviewAttemptsTable");
+    const searchInput = document.getElementById("studentSearch");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    const departmentFilter = document.getElementById("departmentFilter");
+    const specializationFilter = document.getElementById("specializationFilter");
+    const interviewTypeFilter = document.getElementById("interviewTypeFilter");
+    const statusFilter = document.getElementById("statusFilter");
+
+
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (character) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[character];
+        });
+    }
+
+
+    function renderInterviewAttempts(records) {
+        tableBody.innerHTML = "";
+
+        emptyMessage.style.display = records.length ? "none" : "block";
+
+        records.forEach(function (record) {
+            const row = document.createElement("tr");
+
+            const reportId = Number(record.report_id);
+
+            const displayName = record.name || record.student_id || "Student profile pending";
+            const displayRegNo = record.reg_no || "Not available";
+            const displayCampusId = record.campus_id || "Not available";
+
+            const safeName = escapeHtml(displayName);
+            const safeRegNo = escapeHtml(displayRegNo);
+            const safeCampusId = escapeHtml(displayCampusId);
+            const safeDepartment = escapeHtml(record.department);
+            const safeSpecialization = escapeHtml(record.specialization);
+            const safeType = escapeHtml(record.interview_type);
+
+            row.innerHTML = `
+                <td>${safeRegNo}</td>
+                <td>${safeCampusId}</td>
+                <td>
+                    <div class="student-name">${safeName}</div>
+                </td>
+                <td>${safeDepartment}</td>
+                <td>${safeSpecialization}</td>
+                <td>
+                    <span class="interview-type">${safeType}</span>
+                </td>
+                <td>
+                    <button
+                        class="report-button"
+                        type="button"
+                        data-report-id="${reportId}"
+                        ${record.report_available ? "" : "disabled"}
+                        title="${record.report_available ? "Open interview report" : "Report generation is not connected yet"}"
+                    >
+                        ${record.report_available ? "View Report" : "Not available"}
+                    </button>
+                </td>
+                <td>
+                    <div class="remarks-container">
+
+                        <select
+                            class="eligibility-select"
+                            id="eligibility-${reportId}"
+                        >
+                            <option value="">Select eligibility</option>
+                            <option value="Eligible">
+                                Eligible for Complete Interview
+                            </option>
+                            <option value="Not Eligible">Not Eligible</option>
+                            <option value="Review Required">Review Required</option>
+                        </select>
+
+                        <textarea
+                            class="remarks-input"
+                            id="remarks-${reportId}"
+                            placeholder="Enter admin remarks..."
+                        ></textarea>
+
+                        <button
+                            class="submit-button"
+                            type="button"
+                            data-submit-id="${reportId}"
+                        >
+                            Submit
+                        </button>
+
+                        <div
+                            class="remark-status"
+                            id="status-${reportId}"
+                            aria-live="polite"
+                        ></div>
+
+                    </div>
+                </td>
+            `;
+
+            tableBody.appendChild(row);
+        });
+
+        document.getElementById("attemptCount").textContent =
+            interviewAttempts.length;
+
+        document.getElementById("reportCount").textContent =
+            interviewAttempts.filter(item => item.report_available).length;
+
+        document.getElementById("pendingCount").textContent =
+            interviewAttempts.filter(item => !item.admin_decision).length;
+
+        document.getElementById("approvedCount").textContent =
+            interviewAttempts.filter(
+                item => item.admin_decision === "Eligible"
+            ).length;
+
+        document.getElementById("recordsSummary").textContent =
+            records.length + " interview attempt(s) shown";
+    }
+
+
+    // Populate filter dropdowns from the real records returned by the API.
+    function populateFilterOptions(selectElement, values, defaultLabel) {
+        const selectedValue = selectElement.value;
+        const uniqueValues = [...new Set(
+            values
+                .filter(value => value !== null && value !== undefined && String(value).trim() !== "")
+                .map(value => String(value).trim())
+        )].sort((a, b) => a.localeCompare(b));
+
+        selectElement.innerHTML =
+            `<option value="">${defaultLabel}</option>` +
+            uniqueValues.map(value =>
+                `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`
+            ).join("");
+
+        if (uniqueValues.includes(selectedValue)) {
+            selectElement.value = selectedValue;
+        }
+    }
+
+    function refreshFilterOptions() {
+        populateFilterOptions(
+            departmentFilter,
+            interviewAttempts.map(record => record.department),
+            "All Departments"
+        );
+        populateFilterOptions(
+            specializationFilter,
+            interviewAttempts.map(record => record.specialization),
+            "All Specializations"
+        );
+        populateFilterOptions(
+            interviewTypeFilter,
+            interviewAttempts.map(record => record.interview_type),
+            "All Interview Types"
+        );
+        populateFilterOptions(
+            statusFilter,
+            interviewAttempts.map(record => record.status),
+            "All Statuses"
+        );
+    }
+
+    // Apply search text and all dropdown filters together.
+    function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        const department = departmentFilter.value.toLowerCase();
+        const specialization = specializationFilter.value.toLowerCase();
+        const interviewType = interviewTypeFilter.value.toLowerCase();
+        const status = statusFilter.value.toLowerCase();
+
+        const filtered = interviewAttempts.filter(function (record) {
+            const searchableValues = [
+                record.reg_no,
+                record.campus_id,
+                record.name,
+                record.student_id,
+                record.department,
+                record.specialization,
+                record.interview_type,
+                record.status
+            ];
+
+            const matchesSearch = searchableValues.some(value =>
+                String(value ?? "").toLowerCase().includes(query)
+            );
+
+            const matchesDepartment =
+                !department || String(record.department ?? "").toLowerCase() === department;
+
+            const matchesSpecialization =
+                !specialization || String(record.specialization ?? "").toLowerCase() === specialization;
+
+            const matchesInterviewType =
+                !interviewType || String(record.interview_type ?? "").toLowerCase() === interviewType;
+
+            const matchesStatus =
+                !status || String(record.status ?? "").toLowerCase() === status;
+
+            return matchesSearch &&
+                matchesDepartment &&
+                matchesSpecialization &&
+                matchesInterviewType &&
+                matchesStatus;
+        });
+
+        renderInterviewAttempts(filtered);
+    }
+
+    searchInput.addEventListener("input", applyFilters);
+    departmentFilter.addEventListener("change", applyFilters);
+    specializationFilter.addEventListener("change", applyFilters);
+    interviewTypeFilter.addEventListener("change", applyFilters);
+    statusFilter.addEventListener("change", applyFilters);
+
+
+    // Report and remarks button actions
+    tableBody.addEventListener("click", function (event) {
+
+        const reportButton = event.target.closest("[data-report-id]");
+
+        if (reportButton) {
+            if (reportButton.disabled) {
+                return;
+            }
+
+            const reportId = Number(reportButton.dataset.reportId);
+
+            window.location.href =
+                "report.html?report_id=" + encodeURIComponent(reportId);
+
+            return;
+        }
+
+
+        const submitButton = event.target.closest("[data-submit-id]");
+
+        if (submitButton) {
+            const reportId = Number(submitButton.dataset.submitId);
+
+            const eligibility =
+                document.getElementById("eligibility-" + reportId).value;
+
+            const remarks =
+                document.getElementById("remarks-" + reportId).value.trim();
+
+            const status =
+                document.getElementById("status-" + reportId);
+
+
+            if (!eligibility) {
+                status.textContent =
+                    "Select an eligibility decision first.";
+
+                return;
+            }
+
+            if (!remarks) {
+                status.textContent =
+                    "Enter remarks before submitting.";
+
+                return;
+            }
+
+            status.textContent =
+                "Your entry is validated, but remarks are not saved yet. The remarks API is not connected.";
+        }
+    });
+
+
+    async function loadInterviewAttempts() {
+        const notice = document.getElementById("dashboardNotice");
+        const token = sessionStorage.getItem("adminToken");
+
+        if (!token) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        notice.textContent = "Loading interview attempts from the database...";
+
+        try {
+            const response = await fetch(
+                `${ADMIN_API_BASE}/admin/interview-attempts`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            if (response.status === 401) {
+                sessionStorage.removeItem("adminToken");
+                sessionStorage.removeItem("adminUsername");
+                notice.textContent = "Your admin session has expired. Please log in again.";
+                window.location.replace("login.html");
+                return;
+            }
+
+            if (!response.ok) {
+                const errorBody = await response.text();
+                throw new Error(`API returned ${response.status}: ${errorBody}`);
+            }
+
+            const data = await response.json();
+
+            if (!data.success || !Array.isArray(data.attempts)) {
+                throw new Error("The API response did not contain an attempts list.");
+            }
+
+            interviewAttempts = data.attempts;
+
+            refreshFilterOptions();
+            applyFilters();
+
+            notice.textContent =
+                `Successfully loaded ${data.total_attempts} interview attempt(s) from the database. ` +
+                "Student names, registration numbers, campus IDs and reports will be connected when those modules are implemented.";
+
+        } catch (error) {
+            console.error("Unable to load interview attempts:", error);
+            notice.textContent =
+                "Could not load interview attempts. Check that the Admin API is running on port 8001 and that you are logged in. Details: " +
+                error.message;
+
+            tableBody.innerHTML = "";
+            emptyMessage.style.display = "block";
+            emptyMessage.textContent = "Unable to load interview attempts. Please refresh after checking the Admin API.";
+            document.getElementById("recordsSummary").textContent = "Data could not be loaded";
+            document.getElementById("attemptCount").textContent = "—";
+        }
+    }
+
+    loadInterviewAttempts();
+</script>
+
+</body>
+</html>
